@@ -166,10 +166,11 @@ export default function Sidebar({ users, roomCode, onLeave, onClose }) {
                     onClick={() => {
                       navigator.clipboard.writeText(roomCode);
                     }}
+                    aria-label="Copy room code"
                     className="p-1 rounded bg-theme-panel hover:bg-theme-bubble-own text-theme-secondary hover:text-theme-primary text-[10px]"
                     title="Copy room code"
                   >
-                    📋
+                    <span aria-hidden="true">📋</span>
                   </button>
                 </div>
 
@@ -214,6 +215,8 @@ export default function Sidebar({ users, roomCode, onLeave, onClose }) {
                       return (
                         <button
                           key={t.id}
+                          aria-label={`Select ${t.name} theme`}
+                          aria-pressed={isSelected}
                           onClick={() => setTheme(t.id)}
                           className={`w-7 h-7 rounded-full flex items-center justify-center text-xs border transition-all relative cursor-pointer active:scale-90 ${
                             isSelected 

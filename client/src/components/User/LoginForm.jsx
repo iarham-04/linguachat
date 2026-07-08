@@ -77,6 +77,8 @@ function BypassLoginForm() {
                   <button
                     key={avatar.emoji}
                     type="button"
+                    aria-label={`Select avatar ${avatar.label}`}
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedAvatar(isSelected ? '' : avatar.emoji)}
                     className={`h-10 rounded-xl flex items-center justify-center text-xl border transition-all duration-150 active:scale-95 cursor-pointer ${
                       isSelected 
@@ -85,7 +87,7 @@ function BypassLoginForm() {
                     }`}
                     title={avatar.label}
                   >
-                    {avatar.emoji}
+                    <span aria-hidden="true">{avatar.emoji}</span>
                   </button>
                 );
               })}
@@ -257,6 +259,8 @@ function ClerkLoginForm() {
                     <button
                       key={avatar.emoji}
                       type="button"
+                      aria-label={`Select avatar ${avatar.label}`}
+                      aria-pressed={isSelected}
                       onClick={() => setSelectedAvatar(isSelected ? '' : avatar.emoji)}
                       className={`h-10 rounded-xl flex items-center justify-center text-xl border transition-all duration-150 active:scale-95 cursor-pointer ${
                         isSelected 
@@ -265,7 +269,7 @@ function ClerkLoginForm() {
                       }`}
                       title={avatar.label}
                     >
-                      {avatar.emoji}
+                      <span aria-hidden="true">{avatar.emoji}</span>
                     </button>
                   );
                 })}

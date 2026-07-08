@@ -256,10 +256,11 @@ export default function ChatRoom() {
               {/* Sidebar toggle menu button (Mobile only) */}
               <button
                 onClick={() => setActivePanel('sidebar')}
+                aria-label="Open sidebar"
                 className="md:hidden p-2 rounded-xl bg-theme-sidebar border border-theme-divider text-gray-400 hover:text-white transition-all active:scale-95 flex items-center justify-center relative flex-shrink-0"
                 title="Show participants and settings"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.109A11.386 11.386 0 0 1 10.089 18a11.374 11.374 0 0 1-5.003-1.05v-.109c0-1.113.285-2.16.786-3.07M19.5 7.572A3 3 0 1 1 19.5 1.5a3 3 0 0 1 0 6.072ZM10.5 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z" />
                 </svg>
                 {users.length > 0 && (

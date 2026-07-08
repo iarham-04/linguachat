@@ -1,0 +1,3 @@
+## 2024-05-14 - Accessibility improvements for icon-only buttons
+**Learning:** Found a recurring pattern where icon-only buttons lacked `aria-label`s, which degrades the experience for screen reader users. Simply adding emojis inside elements isn't enough, especially on interactive elements. Even those that change state need specific `aria-label` updates depending on state (e.g. settingsOpen vs close), and it's also helpful to have `aria-expanded` attributes on toggles.
+**Action:** When creating new components containing icon-only interactive elements, always remember to verify that they possess semantic `aria-label`s, `title` attributes (for sighted users), and `aria-hidden` attributes on decorative elements inside them like SVGs or emojis so they aren't read twice.
