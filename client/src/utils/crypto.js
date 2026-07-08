@@ -6,11 +6,11 @@ import CryptoJS from 'crypto-js';
  * @param {string} roomCode - Room code (acting as key)
  * @returns {string} - Base64 encoded ciphertext
  */
-export function encryptMessage(text, roomCode) {
+export function encryptMessage(text, secretKey) {
   if (!text) return '';
-  if (!roomCode) return text;
+  if (!secretKey) return text;
   try {
-    return CryptoJS.AES.encrypt(text, roomCode).toString();
+    return CryptoJS.AES.encrypt(text, secretKey).toString();
   } catch (error) {
     console.error('Encryption error:', error);
     return text;
@@ -23,11 +23,11 @@ export function encryptMessage(text, roomCode) {
  * @param {string} roomCode - Room code (acting as key)
  * @returns {string} - Original plain text message
  */
-export function decryptMessage(ciphertext, roomCode) {
+export function decryptMessage(ciphertext, secretKey) {
   if (!ciphertext) return '';
-  if (!roomCode) return ciphertext;
+  if (!secretKey) return ciphertext;
   try {
-    const bytes = CryptoJS.AES.decrypt(ciphertext, roomCode);
+    const bytes = CryptoJS.AES.decrypt(ciphertext, secretKey);
     const decrypted = bytes.toString(CryptoJS.enc.Utf8);
     if (!decrypted) {
       return ciphertext; // Fallback to raw ciphertext

@@ -6,6 +6,7 @@
  */
 
 const { v4: uuidv4 } = require('uuid');
+const crypto = require('crypto');
 const { translateForRecipients } = require('../services/translationService');
 const { isValidLanguage, getLanguageInfo } = require('../utils/languages');
 const { encryptMessage, decryptMessage } = require('../utils/crypto');
@@ -125,16 +126,18 @@ function registerSocketHandlers(io, socket) {
       // Attempt direct insert to save a SELECT query roundtrip.
       // In the extremely rare event of a room code collision, retry.
       let roomCode;
+      let encryptionKey;
       let inserted = false;
       let attempts = 0;
       
       while (!inserted && attempts < 5) {
         attempts++;
         roomCode = generateRoomCode();
+        encryptionKey = crypto.randomBytes(32).toString('hex');
         try {
           await query(
-            'INSERT INTO rooms (code, host_id, max_users) VALUES ($1, $2, $3)',
-            [roomCode, creatorClerkId, maxUsers]
+            'INSERT INTO rooms (code, host_id, max_users, encryption_key) VALUES ($1, $2, $3, $4)',
+            [roomCode, creatorClerkId, maxUsers, encryptionKey]
           );
           inserted = true;
         } catch (dbErr) {
@@ -153,6 +156,7 @@ function registerSocketHandlers(io, socket) {
         createdAt: Date.now(),
         isNew: true, // Mark as brand new room
         maxUsers,
+        encryptionKey,
       });
 
       const room = rooms.get(roomCode);
@@ -172,6 +176,7 @@ function registerSocketHandlers(io, socket) {
       callback({
         success: true,
         roomCode,
+        encryptionKey,
         users: getRoomUsers(roomCode),
       });
 
@@ -198,6 +203,7 @@ function registerSocketHandlers(io, socket) {
       let room = rooms.get(code);
       let roomExists = !!room;
       let dbMaxUsers = 4;
+      let dbEncryptionKey = null;
 
       if (!roomExists) {
         // Check if room exists and is active in database
@@ -210,6 +216,7 @@ function registerSocketHandlers(io, socket) {
         }
         roomExists = true;
         dbMaxUsers = roomRows[0].max_users || 4;
+        dbEncryptionKey = roomRows[0].encryption_key;
       }
 
       // Sync user profile if in bypass mode
@@ -221,6 +228,7 @@ function registerSocketHandlers(io, socket) {
           users: new Map(),
           createdAt: Date.now(),
           maxUsers: dbMaxUsers,
+          encryptionKey: dbEncryptionKey,
         };
         rooms.set(code, room);
       }
@@ -310,6 +318,7 @@ function registerSocketHandlers(io, socket) {
       callback({
         success: true,
         roomCode: code,
+        encryptionKey: room.encryptionKey || code,
         users: getRoomUsers(code),
         messages: historyMessages,
       });
@@ -449,7 +458,7 @@ function registerSocketHandlers(io, socket) {
 
       console.log(`[Debug SendMessage] Sender: ${socket.id} (${socket.user.username}), Room: ${code}, Users in room: ${Array.from(room.users.entries()).map(([sid, u]) => `${sid} (${u.name})`).join(', ')}`);
 
-      const decryptedText = decryptMessage(text, code);
+      const decryptedText = decryptMessage(text, room.encryptionKey || code);
       if (!decryptedText || !decryptedText.trim()) return;
 
       const originalText = decryptedText.trim();
@@ -480,11 +489,11 @@ function registerSocketHandlers(io, socket) {
       }
 
       // Encrypt payloads for database and propagation
-      const encryptedOriginalText = encryptMessage(originalText, code);
+      const encryptedOriginalText = encryptMessage(originalText, room.encryptionKey || code);
       const encryptedTranslations = {};
       if (isTextMessage) {
         for (const lang in translations) {
-          encryptedTranslations[lang] = encryptMessage(translations[lang], code);
+          encryptedTranslations[lang] = encryptMessage(translations[lang], room.encryptionKey || code);
         }
       }
 
@@ -516,7 +525,7 @@ function registerSocketHandlers(io, socket) {
           const translatedText = isTextMessage 
             ? (translations[user.lang] || originalText)
             : originalText;
-          const encryptedTranslatedText = encryptMessage(translatedText, code);
+          const encryptedTranslatedText = encryptMessage(translatedText, room.encryptionKey || code);
           io.to(sid).emit('receive-message', {
             id: messageId,
             senderId: socket.user.clerkId,
@@ -572,7 +581,7 @@ function registerSocketHandlers(io, socket) {
         return;
       }
 
-      const decryptedText = decryptMessage(text, code);
+      const decryptedText = decryptMessage(text, room.encryptionKey || code);
       if (!decryptedText || !decryptedText.trim()) return;
 
       const originalText = decryptedText.trim();
@@ -591,10 +600,10 @@ function registerSocketHandlers(io, socket) {
         recipientLangs
       );
 
-      const encryptedOriginalText = encryptMessage(originalText, code);
+      const encryptedOriginalText = encryptMessage(originalText, room.encryptionKey || code);
       const encryptedTranslations = {};
       for (const lang in translations) {
-        encryptedTranslations[lang] = encryptMessage(translations[lang], code);
+        encryptedTranslations[lang] = encryptMessage(translations[lang], room.encryptionKey || code);
       }
 
       // Update in Database
@@ -609,7 +618,7 @@ function registerSocketHandlers(io, socket) {
       for (const [sid, user] of room.users) {
         const isSelf = sid === socket.id;
         const translatedText = isSelf ? originalText : (translations[user.lang] || originalText);
-        const encryptedTranslatedText = encryptMessage(translatedText, code);
+        const encryptedTranslatedText = encryptMessage(translatedText, room.encryptionKey || code);
 
         io.to(sid).emit('message-edited', {
           id: messageId,

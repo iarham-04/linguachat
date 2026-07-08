@@ -48,6 +48,7 @@ async function runTests() {
   assert(createResult.users.length === 1, 'Alice is in the room');
   
   const roomCode = createResult.roomCode;
+  const encryptionKey = createResult.encryptionKey;
 
   // ── Test 2: Join Room ────────────────────────────
   console.log('\n📋 Test 2: Join Room');
@@ -111,7 +112,7 @@ async function runTests() {
   });
 
   // Alice sends a message (encrypted)
-  alice.emit('send-message', { text: encryptMessage('Hello, Boris!', roomCode), roomCode });
+  alice.emit('send-message', { text: encryptMessage('Hello, Boris!', encryptionKey), roomCode });
 
   // Wait for translation to complete
   await sleep(3000);
@@ -136,7 +137,7 @@ async function runTests() {
   borisMessages.length = 0;
 
   // Boris sends a message (encrypted)
-  boris.emit('send-message', { text: encryptMessage('Привет, Алиса!', roomCode), roomCode });
+  boris.emit('send-message', { text: encryptMessage('Привет, Алиса!', encryptionKey), roomCode });
 
   await sleep(3000);
 
@@ -173,7 +174,7 @@ async function runTests() {
   borisMessages.length = 0;
 
   // Alice sends to everyone (encrypted)
-  alice.emit('send-message', { text: encryptMessage('Hello everyone!', roomCode), roomCode });
+  alice.emit('send-message', { text: encryptMessage('Hello everyone!', encryptionKey), roomCode });
   await sleep(3000);
 
   assert(borisMessages.length === 1 && borisMessages[0].translatedText === 'Hello everyone!',
@@ -211,6 +212,7 @@ async function runTests() {
   });
   assert(pairCreate.success, 'Pair room created successfully');
   const pairRoomCode = pairCreate.roomCode;
+  const pairEncryptionKey = pairCreate.encryptionKey;
 
   const pairClient2 = io(SERVER_URL);
   await new Promise(resolve => pairClient2.on('connect', resolve));
@@ -239,7 +241,7 @@ async function runTests() {
 
   // Boris sends a message (encrypted)
   aliceMessages.length = 0;
-  boris.emit('send-message', { text: encryptMessage('How are you?', roomCode), roomCode });
+  boris.emit('send-message', { text: encryptMessage('How are you?', encryptionKey), roomCode });
   await sleep(3500);
 
   console.log(`  [Debug] Alice messages length: ${aliceMessages.length}`);
@@ -265,7 +267,7 @@ async function runTests() {
     });
   });
 
-  alice.emit('send-message', { text: encryptMessage('Good morning', roomCode), roomCode });
+  alice.emit('send-message', { text: encryptMessage('Good morning', encryptionKey), roomCode });
   await aliceEditPromise;
   assert(editMessageId !== null, 'Alice message sent successfully, ID captured');
 
@@ -281,7 +283,7 @@ async function runTests() {
 
   // Alice edits the message to "Goodbye"
   const editResult = await new Promise(resolve => {
-    alice.emit('edit-message', { messageId: editMessageId, text: encryptMessage('Goodbye', roomCode), roomCode }, resolve);
+    alice.emit('edit-message', { messageId: editMessageId, text: encryptMessage('Goodbye', encryptionKey), roomCode }, resolve);
   });
 
   assert(editResult.success, 'Alice edited message successfully');
@@ -315,7 +317,7 @@ async function runTests() {
 
   // Try to edit a non-existent message
   const badEditResult = await new Promise(resolve => {
-    alice.emit('edit-message', { messageId: 'non-existent-id', text: encryptMessage('Hello', roomCode), roomCode }, resolve);
+    alice.emit('edit-message', { messageId: 'non-existent-id', text: encryptMessage('Hello', encryptionKey), roomCode }, resolve);
   });
   assert(badEditResult.error !== undefined, 'Editing non-existent message returns error');
 

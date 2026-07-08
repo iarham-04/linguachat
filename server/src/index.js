@@ -537,7 +537,7 @@ async function startServer() {
       console.log('');
     });
   } catch (err) {
-    console.error('[Server] Startup failed:', err.message);
+    console.error('[Server] Startup failed:', err);
     process.exit(1);
   }
 }
