@@ -117,10 +117,12 @@ export default function MessageBubble({ message, onEdit, onUnsend }) {
             <div className="mt-2 flex flex-col items-start border-t border-theme-divider pt-1.5">
               <button
                 onClick={() => setShowOriginal(!showOriginal)}
+                aria-label={showOriginal ? 'Hide original text' : 'Show original text'}
+                aria-expanded={showOriginal}
                 className="inline-flex items-center gap-1 text-[10px] text-theme-secondary hover:text-theme-primary transition-colors"
                 title={showOriginal ? 'Hide original' : 'Show original text'}
               >
-                <span>🌐</span>
+                <span aria-hidden="true">🌐</span>
                 <span>{showOriginal ? 'Hide original' : 'Show original'}</span>
               </button>
 
@@ -145,18 +147,20 @@ export default function MessageBubble({ message, onEdit, onUnsend }) {
           {isTextMessage && (
             <button
               onClick={() => onEdit(message.id, message.originalText)}
+              aria-label="Edit message"
               className="p-1.5 rounded-lg bg-theme-sidebar hover:bg-theme-bubble-own border border-theme-divider text-theme-secondary hover:text-theme-primary text-[11px] cursor-pointer active:scale-90 transition-all"
               title="Edit message"
             >
-              ✏️
+              <span aria-hidden="true">✏️</span>
             </button>
           )}
           <button
             onClick={() => onUnsend(message.id)}
+            aria-label="Unsend message"
             className="p-1.5 rounded-lg bg-theme-sidebar hover:bg-red-950/20 border border-theme-divider text-theme-secondary hover:text-red-400 text-[11px] cursor-pointer active:scale-90 transition-all"
             title="Unsend message"
           >
-            🗑️
+            <span aria-hidden="true">🗑️</span>
           </button>
         </div>
       )}
@@ -191,6 +195,7 @@ export default function MessageBubble({ message, onEdit, onUnsend }) {
             )}
             <button
               onClick={() => setIsOpenImage(false)}
+              aria-label="Close image preview"
               className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60 transition-colors text-xl font-bold cursor-pointer border-0"
             >
               ✕

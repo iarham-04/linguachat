@@ -180,6 +180,7 @@ export default function MessageInput({ onSend, disabled, editingMessage, onCance
           </span>
           <button
             type="button"
+            aria-label="Cancel edit"
             onClick={onCancelEdit}
             className="text-theme-accent hover:text-theme-primary font-semibold cursor-pointer bg-transparent border-0"
           >
@@ -212,6 +213,7 @@ export default function MessageInput({ onSend, disabled, editingMessage, onCance
           </div>
           <button
             type="button"
+            aria-label="Remove attachment"
             onClick={() => setSelectedFile(null)}
             className="w-8 h-8 rounded-full bg-theme-panel border border-theme-divider text-theme-secondary hover:text-red-400 flex items-center justify-center transition-colors cursor-pointer"
             title="Remove attachment"
@@ -232,6 +234,7 @@ export default function MessageInput({ onSend, disabled, editingMessage, onCance
               <span className="text-[10px] font-bold text-theme-secondary bg-transparent uppercase tracking-wider">Quick Emojis</span>
               <button
                 type="button"
+                aria-label="Close emoji picker"
                 onClick={() => setShowPicker(false)}
                 className="text-theme-secondary hover:text-theme-primary text-xs bg-transparent border-0 cursor-pointer"
               >
@@ -243,6 +246,7 @@ export default function MessageInput({ onSend, disabled, editingMessage, onCance
                 <button
                   key={emoji}
                   type="button"
+                  aria-label={`Add ${emoji} emoji`}
                   onClick={() => handleEmojiClick(emoji)}
                   className="h-8 rounded-lg flex items-center justify-center text-lg hover:bg-theme-panel active:scale-90 transition-all duration-100 bg-transparent border-0 cursor-pointer text-theme-primary"
                 >
@@ -256,31 +260,35 @@ export default function MessageInput({ onSend, disabled, editingMessage, onCance
         {/* Emoji Button */}
         <button
           type="button"
+          aria-label="Toggle emoji picker"
+          aria-expanded={showPicker}
           onClick={() => setShowPicker(!showPicker)}
           className="emoji-toggle-btn flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-theme-sidebar border border-theme-divider hover:bg-theme-panel text-theme-secondary hover:text-theme-primary flex items-center justify-center transition-colors active:scale-95 pb-0.5 cursor-pointer"
           title="Add emoji"
         >
-          <span className="text-lg sm:text-xl leading-none">😊</span>
+          <span className="text-lg sm:text-xl leading-none" aria-hidden="true">😊</span>
         </button>
 
         {/* Camera Button */}
         <button
           type="button"
+          aria-label="Take Photo"
           onClick={() => setShowCamera(true)}
           className="flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-theme-sidebar border border-theme-divider hover:bg-theme-panel text-theme-secondary hover:text-theme-primary flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
           title="Take Photo"
         >
-          <span className="text-lg sm:text-xl leading-none">📸</span>
+          <span className="text-lg sm:text-xl leading-none" aria-hidden="true">📸</span>
         </button>
 
         {/* Attachment Button */}
         <button
           type="button"
+          aria-label="Attach File"
           onClick={() => fileInputRef.current?.click()}
           className="flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-theme-sidebar border border-theme-divider hover:bg-theme-panel text-theme-secondary hover:text-theme-primary flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
           title="Attach File"
         >
-          <span className="text-lg sm:text-xl leading-none">📎</span>
+          <span className="text-lg sm:text-xl leading-none" aria-hidden="true">📎</span>
         </button>
 
         {/* Input container */}
@@ -307,6 +315,7 @@ export default function MessageInput({ onSend, disabled, editingMessage, onCance
         <button
           id="send-button"
           type="submit"
+          aria-label={editingMessage ? 'Save message' : 'Send message'}
           disabled={(!text.trim() && !selectedFile) || disabled}
           className="flex-shrink-0 px-3 sm:px-4 h-9 sm:h-10 rounded-lg sm:rounded-xl text-white bg-theme-accent hover:bg-theme-accent-hover font-semibold text-xs sm:text-sm transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-[var(--theme-glow)]"
         >
@@ -341,6 +350,7 @@ export default function MessageInput({ onSend, disabled, editingMessage, onCance
             <div className="flex gap-4 w-full justify-center">
               <button
                 type="button"
+                aria-label="Close camera modal"
                 onClick={closeCamera}
                 className="px-5 py-2.5 rounded-xl font-medium text-theme-secondary bg-theme-sidebar border border-theme-divider hover:bg-theme-panel transition-colors cursor-pointer text-xs"
               >
@@ -350,10 +360,11 @@ export default function MessageInput({ onSend, disabled, editingMessage, onCance
               {!cameraError && (
                 <button
                   type="button"
+                  aria-label="Capture snapshot"
                   onClick={captureSnapshot}
                   className="px-5 py-2.5 rounded-xl font-bold text-white bg-theme-accent hover:bg-theme-accent-hover transition-colors shadow-md cursor-pointer text-xs flex items-center gap-1.5"
                 >
-                  📸 Capture
+                  <span aria-hidden="true">📸</span> Capture
                 </button>
               )}
             </div>

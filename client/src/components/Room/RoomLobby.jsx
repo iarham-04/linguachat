@@ -171,11 +171,12 @@ export default function RoomLobby() {
             Welcome, <span className="font-extrabold">{user?.name}</span>
             <button
               onClick={logout}
+              aria-label="Sign Out"
               className="p-1.5 rounded-lg hover:bg-theme-sidebar border border-transparent hover:border-theme-divider text-gray-400 hover:text-red-400 transition-all active:scale-95 flex items-center justify-center cursor-pointer"
               title="Sign Out"
               type="button"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
               </svg>
             </button>
@@ -189,7 +190,7 @@ export default function RoomLobby() {
         {!mode && error && (
           <div className="mb-4 bg-red-400/10 border border-red-500/20 text-red-400 text-xs rounded-xl p-3 text-center flex items-center justify-between animate-fade-in">
             <span className="flex-1">{error}</span>
-            <button onClick={() => setError('')} className="ml-2 font-bold hover:text-white transition-colors cursor-pointer">&times;</button>
+            <button onClick={() => setError('')} aria-label="Close error" className="ml-2 font-bold hover:text-white transition-colors cursor-pointer">&times;</button>
           </div>
         )}
 
@@ -329,6 +330,7 @@ export default function RoomLobby() {
                   {/* Remove Button */}
                   <button
                     type="button"
+                    aria-label="Remove from history"
                     onClick={(e) => {
                       e.stopPropagation();
                       removeRecentRoom(room.code);
