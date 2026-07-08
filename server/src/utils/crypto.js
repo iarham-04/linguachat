@@ -13,7 +13,7 @@ function encryptMessage(text, roomCode) {
     return CryptoJS.AES.encrypt(text, roomCode).toString();
   } catch (error) {
     console.error('Server encryption error:', error);
-    return text;
+    throw new Error('Encryption failed'); // Do not leak plaintext
   }
 }
 
@@ -30,12 +30,12 @@ function decryptMessage(ciphertext, roomCode) {
     const bytes = CryptoJS.AES.decrypt(ciphertext, roomCode);
     const decrypted = bytes.toString(CryptoJS.enc.Utf8);
     if (!decrypted) {
-      return ciphertext; // Fallback to raw ciphertext
+      throw new Error('Decryption resulted in empty string'); // Do not fallback to raw ciphertext
     }
     return decrypted;
   } catch (error) {
     console.error('Server decryption error:', error);
-    return ciphertext; // Fallback to raw ciphertext
+    throw new Error('Decryption failed'); // Do not fallback to raw ciphertext
   }
 }
 
