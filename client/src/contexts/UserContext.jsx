@@ -40,6 +40,9 @@ function ClerkUserProvider({ children }) {
   const [roomCode, setRoomCode] = useState(() => {
     return sessionStorage.getItem('linguachat_room') || null;
   });
+  const [encryptionKey, setEncryptionKey] = useState(() => {
+    return sessionStorage.getItem('linguachat_encryption_key') || null;
+  });
 
   useEffect(() => {
     if (!isSignedIn) {
@@ -127,15 +130,21 @@ function ClerkUserProvider({ children }) {
     }
   }, [getToken]);
 
-  const joinRoom = useCallback((code) => {
+  const joinRoom = useCallback((code, key) => {
     setRoomCode(code);
     sessionStorage.setItem('linguachat_room', code);
+    if (key) {
+      setEncryptionKey(key);
+      sessionStorage.setItem('linguachat_encryption_key', key);
+    }
     saveRecentRoom(code);
   }, []);
 
   const leaveRoom = useCallback(() => {
     setRoomCode(null);
+    setEncryptionKey(null);
     sessionStorage.removeItem('linguachat_room');
+    sessionStorage.removeItem('linguachat_encryption_key');
   }, []);
 
   const changeLanguage = useCallback(async (newLang) => {
@@ -163,9 +172,11 @@ function ClerkUserProvider({ children }) {
   const logout = useCallback(async () => {
     setUser(null);
     setRoomCode(null);
+    setEncryptionKey(null);
     setDbProfile(null);
     setMustSetupProfile(false);
     sessionStorage.removeItem('linguachat_room');
+    sessionStorage.removeItem('linguachat_encryption_key');
     await signOut();
   }, [signOut]);
 
@@ -212,6 +223,7 @@ function ClerkUserProvider({ children }) {
     <UserContext.Provider value={{ 
       user, 
       roomCode, 
+      encryptionKey,
       login, 
       joinRoom, 
       leaveRoom, 
@@ -241,6 +253,9 @@ function BypassUserProvider({ children }) {
   const [roomCode, setRoomCode] = useState(() => {
     return sessionStorage.getItem('linguachat_room') || null;
   });
+  const [encryptionKey, setEncryptionKey] = useState(() => {
+    return sessionStorage.getItem('linguachat_encryption_key') || null;
+  });
 
   const login = useCallback(async (userName, userLang, avatar) => {
     const userId = 'mock_' + userName.toLowerCase().trim();
@@ -257,15 +272,21 @@ function BypassUserProvider({ children }) {
     return { success: true };
   }, []);
 
-  const joinRoom = useCallback((code) => {
+  const joinRoom = useCallback((code, key) => {
     setRoomCode(code);
     sessionStorage.setItem('linguachat_room', code);
+    if (key) {
+      setEncryptionKey(key);
+      sessionStorage.setItem('linguachat_encryption_key', key);
+    }
     saveRecentRoom(code);
   }, []);
 
   const leaveRoom = useCallback(() => {
     setRoomCode(null);
+    setEncryptionKey(null);
     sessionStorage.removeItem('linguachat_room');
+    sessionStorage.removeItem('linguachat_encryption_key');
   }, []);
 
   const changeLanguage = useCallback((newLang) => {
@@ -280,8 +301,10 @@ function BypassUserProvider({ children }) {
   const logout = useCallback(() => {
     setUser(null);
     setRoomCode(null);
+    setEncryptionKey(null);
     sessionStorage.removeItem('linguachat_user');
     sessionStorage.removeItem('linguachat_room');
+    sessionStorage.removeItem('linguachat_encryption_key');
   }, []);
 
   const updateProfile = useCallback(async (newUsername, newAvatar) => {
@@ -304,6 +327,7 @@ function BypassUserProvider({ children }) {
     <UserContext.Provider value={{ 
       user, 
       roomCode, 
+      encryptionKey,
       login, 
       joinRoom, 
       leaveRoom, 

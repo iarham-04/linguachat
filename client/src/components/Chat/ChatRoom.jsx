@@ -10,7 +10,7 @@ import { parseNameAndAvatar } from '../../utils/avatar';
 
 export default function ChatRoom() {
   const { socket, isConnected } = useSocket();
-  const { user, roomCode, leaveRoom } = useUser();
+  const { user, roomCode, encryptionKey, leaveRoom } = useUser();
   const [messages, setMessages] = useState([]);
   const [users, setUsers] = useState([]);
   const [translating, setTranslating] = useState(null);
@@ -54,8 +54,8 @@ export default function ChatRoom() {
         if (res.messages && messages.length === 0) {
           setMessages(res.messages.map(msg => ({
             ...msg,
-            translatedText: decryptMessage(msg.translatedText, roomCode),
-            originalText: decryptMessage(msg.originalText, roomCode),
+            translatedText: decryptMessage(msg.translatedText, encryptionKey || roomCode),
+            originalText: decryptMessage(msg.originalText, encryptionKey || roomCode),
           })));
         }
       }
@@ -69,8 +69,8 @@ export default function ChatRoom() {
     const handleReceiveMessage = (message) => {
       const decrypted = {
         ...message,
-        translatedText: decryptMessage(message.translatedText, roomCode),
-        originalText: decryptMessage(message.originalText, roomCode),
+        translatedText: decryptMessage(message.translatedText, encryptionKey || roomCode),
+        originalText: decryptMessage(message.originalText, encryptionKey || roomCode),
       };
       setMessages((prev) => [...prev, decrypted]);
       setTranslating(null);
@@ -127,8 +127,8 @@ export default function ChatRoom() {
           msg.id === id
             ? {
                 ...msg,
-                translatedText: decryptMessage(translatedText, roomCode),
-                originalText: decryptMessage(originalText, roomCode),
+                translatedText: decryptMessage(translatedText, encryptionKey || roomCode),
+                originalText: decryptMessage(originalText, encryptionKey || roomCode),
                 isEdited: true,
               }
             : msg
@@ -169,7 +169,7 @@ export default function ChatRoom() {
     if (!socket || !roomCode) return;
 
     if (file) {
-      const encryptedData = encryptMessage(file.data, roomCode);
+      const encryptedData = encryptMessage(file.data, encryptionKey || roomCode);
       socket.emit('send-message', {
         text: encryptedData,
         messageType: file.type,
@@ -180,11 +180,11 @@ export default function ChatRoom() {
 
     if (text && text.trim()) {
       if (editingMessage) {
-        const encryptedText = encryptMessage(text, roomCode);
+        const encryptedText = encryptMessage(text, encryptionKey || roomCode);
         socket.emit('edit-message', { messageId: editingMessage.id, text: encryptedText, roomCode });
         setEditingMessage(null);
       } else {
-        const encryptedText = encryptMessage(text, roomCode);
+        const encryptedText = encryptMessage(text, encryptionKey || roomCode);
         socket.emit('send-message', { text: encryptedText, roomCode });
       }
     }

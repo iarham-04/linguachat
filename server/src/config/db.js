@@ -52,6 +52,7 @@ async function initDb() {
         host_id VARCHAR(255) REFERENCES users(clerk_id) ON DELETE CASCADE,
         created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
         active BOOLEAN DEFAULT TRUE,
+        encryption_key VARCHAR(64),
         max_users INT DEFAULT 4
       );
     `);
@@ -59,6 +60,10 @@ async function initDb() {
     // Run schema updates to support room type capacity constraints
     await client.query(`
       ALTER TABLE rooms ADD COLUMN IF NOT EXISTS max_users INT DEFAULT 4;
+    `);
+
+    await client.query(`
+      ALTER TABLE rooms ADD COLUMN IF NOT EXISTS encryption_key VARCHAR(64);
     `);
 
     // 3. Create messages table

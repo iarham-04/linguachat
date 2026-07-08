@@ -93,7 +93,7 @@ export default function RoomLobby() {
         setError(response.error);
         removeRecentRoom(code);
       } else {
-        joinRoom(response.roomCode);
+        joinRoom(response.roomCode, response.encryptionKey);
       }
     });
   };
@@ -119,7 +119,7 @@ export default function RoomLobby() {
         setError(response.error);
       } else {
         setCreatedCode(response.roomCode);
-        joinRoom(response.roomCode);
+        joinRoom(response.roomCode, response.encryptionKey);
       }
     });
   };
@@ -144,7 +144,7 @@ export default function RoomLobby() {
       if (response.error) {
         setError(response.error);
       } else {
-        joinRoom(response.roomCode);
+        joinRoom(response.roomCode, response.encryptionKey);
       }
     });
   };
