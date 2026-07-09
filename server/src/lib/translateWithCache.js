@@ -1,5 +1,6 @@
 const redis = require("./redis");
 const crypto = require("crypto");
+const mockTranslator = require('../services/mockTranslator');
 
 // How long to keep translations cached
 const CACHE_TTL_SECONDS = 60 * 60 * 24 * 30;  // 30 days
@@ -66,7 +67,6 @@ async function translateWithCache(text, targetLang, sourceLang = "auto") {
 
 // Delegate translation call to underlying uncached translation service
 async function callTranslationAPI(text, targetLang, sourceLang) {
-  const mockTranslator = require('../services/mockTranslator');
   return mockTranslator.translate(text, sourceLang, targetLang);
 }
 
