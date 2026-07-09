@@ -5,7 +5,8 @@
   "main": "src/index.js",
   "scripts": {
     "dev": "node src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "test": "jest"
   },
   "dependencies": {
     "@clerk/clerk-sdk-node": "^4.13.23",
@@ -22,6 +23,7 @@
     "uuid": "^10.0.0"
   },
   "devDependencies": {
+    "jest": "^30.4.2",
     "socket.io-client": "^4.8.3"
   }
 }
