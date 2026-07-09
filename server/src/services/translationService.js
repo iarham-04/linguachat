@@ -58,7 +58,7 @@ async function translate(text, sourceLang, targetLang) {
     return res.translatedText;
   } catch (err) {
     console.warn('[TranslationService] Cache layer failed, using raw translator:', err.message);
-    const translator = getTranslator();
+    const translator = module.exports.getTranslator();
     return translator.translate(text, sourceLang, targetLang);
   }
 }
@@ -93,4 +93,4 @@ async function translateForRecipients(text, sourceLang, targetLangs) {
   return translations;
 }
 
-module.exports = { translate, translateForRecipients };
+module.exports = { translate, translateForRecipients, getTranslator };
